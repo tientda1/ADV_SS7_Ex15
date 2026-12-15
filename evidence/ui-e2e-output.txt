@@ -1,0 +1,11 @@
+﻿SHOT 01-man-bao-tri.png
+SHOT 02-danh-sach-bao-tri.png
+SHOT 03-canh-bao-tren-lich.png
+SHOT 04-dat-moi-bi-chan.png
+SHOT 05-doi-gio-bi-chan.png
+SHOT 06-tai-lai-lich.png
+SHOT 07-tai-lai-bao-tri.png
+SHOT 08-xac-nhan-huy-bao-tri.png
+SHOT 09-da-huy-bao-tri.png
+SHOT 10-dat-lai-sau-khi-huy.png
+ALL UI E2E MAINTENANCE CHECKS PASSED

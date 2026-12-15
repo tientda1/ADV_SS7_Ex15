@@ -1,0 +1,253 @@
+﻿=== TRUOC KHI CHAY CODE MOI (data.db tao boi starter-booking-app cu) ===
+{
+  "tables": [
+    "bookings",
+    "rooms"
+  ],
+  "bookingColumns": [
+    "id",
+    "room_id",
+    "owner",
+    "title",
+    "date",
+    "start_time",
+    "end_time",
+    "cancelled_at"
+  ],
+  "maintenanceColumns": null,
+  "rooms": [
+    {
+      "id": 1,
+      "name": "Phòng Sen",
+      "capacity": 6
+    },
+    {
+      "id": 2,
+      "name": "Phòng Trúc",
+      "capacity": 10
+    },
+    {
+      "id": 3,
+      "name": "Phòng Mai",
+      "capacity": 20
+    }
+  ],
+  "bookings": [
+    {
+      "id": 1,
+      "room_id": 1,
+      "owner": "Nam",
+      "title": "Họp nhóm tuần",
+      "date": "2026-12-14",
+      "start_time": "09:00",
+      "end_time": "10:00",
+      "cancelled_at": null
+    },
+    {
+      "id": 2,
+      "room_id": 3,
+      "owner": "Nam",
+      "title": "Demo cho khách",
+      "date": "2026-12-15",
+      "start_time": "14:00",
+      "end_time": "15:30",
+      "cancelled_at": null
+    },
+    {
+      "id": 3,
+      "room_id": 2,
+      "owner": "Hà",
+      "title": "Phỏng vấn",
+      "date": "2026-12-14",
+      "start_time": "13:30",
+      "end_time": "14:30",
+      "cancelled_at": null
+    }
+  ],
+  "maintenance": []
+}
+
+=== KET QUA KIEM API TREN DB CU SAU KHI CHAY CODE MOI ===
+PASS tương thích DB cũ: bảng maintenance_periods được tạo, cột bookings giữ nguyên, 3 lịch gốc còn nguyên
+BEFORE_BOOKINGS=[{"id":1,"room_id":1,"owner":"Nam","title":"Họp nhóm tuần","date":"2026-12-14","start_time":"09:00","end_time":"10:00","cancelled_at":null},{"id":2,"room_id":3,"owner":"Nam","title":"Demo cho khách","date":"2026-12-15","start_time":"14:00","end_time":"15:30","cancelled_at":null},{"id":3,"room_id":2,"owner":"Hà","title":"Phỏng vấn","date":"2026-12-14","start_time":"13:30","end_time":"14:30","cancelled_at":null}]
+PASS ban đầu chưa có đợt bảo trì: 200 []
+PASS ban đầu còn đủ 3 lịch: 200 [{"id":1,"roomId":1,"roomName":"Phòng Sen","owner":"Nam","title":"Họp nhóm tuần","date":"2026-12-14","startTime":"09:00","endTime":"10:00"},{"id":3,"roomId":2,"roomName":"Phòng Trúc","owner":"Hà","title":"Phỏng vấn","date":"2026-12-14","startTime":"13:30","endTime":"14:30"},{"id":2,"roomId":3,"roomName":"Phòng Mai","owner":"Nam","title":"Demo cho khách","date":"2026-12-15","startTime":"14:00","endTime":"15:30"}]
+PASS thêm bảo trì Phòng Sen 14-16/12: 201 {"ok":true,"maintenance":{"id":1,"roomId":1,"roomName":"Phòng Sen","startDate":"2026-12-14","endDate":"2026-12-16"}}
+PASS (phép thử 3) lịch đã có vẫn còn trong dữ liệu sau khi tạo bảo trì
+PASS (phép thử 1) đặt mới đúng ngày bảo trì đầu tiên 14/12: 409 {"error":"Phòng đang bảo trì từ Thứ Hai, 14/12 đến Thứ Tư, 16/12"}
+PASS sau khi bị chặn vẫn chỉ có 3 lịch
+PASS (phép thử 2) đổi giờ lịch id=1 trong ngày bảo trì: 409 {"error":"Phòng đang bảo trì từ Thứ Hai, 14/12 đến Thứ Tư, 16/12"}
+PASS lịch id=1 vẫn giữ 09:00-10:00, chưa bị hủy
+PASS đặt mới đúng ngày cuối 16/12: 409 {"error":"Phòng đang bảo trì từ Thứ Hai, 14/12 đến Thứ Tư, 16/12"}
+PASS đặt mới ngày 13/12 trước đợt: 201 {"ok":true}
+PASS đặt mới ngày 17/12 sau đợt: 201 {"ok":true}
+PASS đặt mới phòng khác cùng ngày 14/12: 201 {"ok":true}
+PASS tạo đợt trùng ngày cùng phòng: 409 {"error":"Phòng đã có đợt bảo trì trùng ngày"}
+PASS tạo đợt cùng ngày ở phòng khác: 201 {"ok":true,"maintenance":{"id":2,"roomId":2,"roomName":"Phòng Trúc","startDate":"2026-12-15","endDate":"2026-12-17"}}
+PASS thiếu trường: 400 {"error":"Vui lòng chọn đủ phòng, ngày bắt đầu và ngày kết thúc."}
+PASS ngày kết thúc trước ngày bắt đầu: 400 {"error":"Ngày kết thúc phải sau hoặc bằng ngày bắt đầu."}
+PASS ngày không tồn tại: 400 {"error":"Thông tin chưa hợp lệ"}
+PASS phòng không tồn tại: 400 {"error":"Thông tin chưa hợp lệ"}
+PASS đợt một ngày 20/12 hợp lệ: 201 {"ok":true,"maintenance":{"id":3,"roomId":2,"roomName":"Phòng Trúc","startDate":"2026-12-20","endDate":"2026-12-20"}}
+PASS đặt mới trong đợt một ngày: 409 {"error":"Phòng đang bảo trì từ Chủ Nhật, 20/12 đến Chủ Nhật, 20/12"}
+PASS hủy đợt một ngày: 200 {"ok":true}
+PASS đặt lại sau khi hủy đợt: 201 {"ok":true}
+PASS hủy lại đợt đã hủy: 404 {"error":"Không tìm thấy"}
+PASS hủy mã không tồn tại: 404 {"error":"Không tìm thấy"}
+PASS hủy đợt chính id=1: 200 {"ok":true}
+PASS hủy lại đợt chính: 404 {"error":"Không tìm thấy"}
+PASS đợt đã hủy không còn trong danh sách: 200 [{"id":2,"roomId":2,"roomName":"Phòng Trúc","startDate":"2026-12-15","endDate":"2026-12-17"}]
+PASS dòng bảo trì đã hủy vẫn nằm trong SQLite: {"id":1,"room_id":1,"start_date":"2026-12-14","end_date":"2026-12-16","cancelled_at":"2026-12-15T02:28:19.482Z"}
+PASS đặt mới Phòng Sen ngày 14/12 sau khi hủy bảo trì: 201 {"ok":true}
+PASS (phép thử 3) 3 lịch gốc vẫn nguyên vẹn sau mọi thao tác; không có dòng nào bị xóa
+AFTER_BOOKINGS=[{"id":1,"room_id":1,"owner":"Nam","title":"Họp nhóm tuần","date":"2026-12-14","start_time":"09:00","end_time":"10:00","cancelled_at":null},{"id":2,"room_id":3,"owner":"Nam","title":"Demo cho khách","date":"2026-12-15","start_time":"14:00","end_time":"15:30","cancelled_at":null},{"id":3,"room_id":2,"owner":"Hà","title":"Phỏng vấn","date":"2026-12-14","start_time":"13:30","end_time":"14:30","cancelled_at":null},{"id":4,"room_id":1,"owner":"Nam","title":"Trước bảo trì","date":"2026-12-13","start_time":"10:00","end_time":"11:00","cancelled_at":null},{"id":5,"room_id":1,"owner":"Nam","title":"Sau bảo trì","date":"2026-12-17","start_time":"10:00","end_time":"11:00","cancelled_at":null},{"id":6,"room_id":3,"owner":"Nam","title":"Phòng khác cùng ngày","date":"2026-12-14","start_time":"09:00","end_time":"10:00","cancelled_at":null},{"id":7,"room_id":2,"owner":"Hà","title":"Sau hủy một ngày","date":"2026-12-20","start_time":"09:00","end_time":"10:00","cancelled_at":null},{"id":8,"room_id":1,"owner":"Nam","title":"Đặt lại sau bảo trì","date":"2026-12-14","start_time":"10:00","end_time":"11:00","cancelled_at":null}]
+AFTER_MAINTENANCE=[{"id":1,"room_id":1,"start_date":"2026-12-14","end_date":"2026-12-16","cancelled_at":"2026-12-15T02:28:19.482Z"},{"id":2,"room_id":2,"start_date":"2026-12-15","end_date":"2026-12-17","cancelled_at":null},{"id":3,"room_id":2,"start_date":"2026-12-20","end_date":"2026-12-20","cancelled_at":"2026-12-15T02:28:19.420Z"}]
+ALL FINAL API CHECKS ON LEGACY DB PASSED
+
+=== SAU KHI CHAY CODE MOI (schema moi + du lieu con lai) ===
+{
+  "tables": [
+    "bookings",
+    "maintenance_periods",
+    "rooms"
+  ],
+  "bookingColumns": [
+    "id",
+    "room_id",
+    "owner",
+    "title",
+    "date",
+    "start_time",
+    "end_time",
+    "cancelled_at"
+  ],
+  "maintenanceColumns": [
+    "id",
+    "room_id",
+    "start_date",
+    "end_date",
+    "cancelled_at"
+  ],
+  "rooms": [
+    {
+      "id": 1,
+      "name": "Phòng Sen",
+      "capacity": 6
+    },
+    {
+      "id": 2,
+      "name": "Phòng Trúc",
+      "capacity": 10
+    },
+    {
+      "id": 3,
+      "name": "Phòng Mai",
+      "capacity": 20
+    }
+  ],
+  "bookings": [
+    {
+      "id": 1,
+      "room_id": 1,
+      "owner": "Nam",
+      "title": "Họp nhóm tuần",
+      "date": "2026-12-14",
+      "start_time": "09:00",
+      "end_time": "10:00",
+      "cancelled_at": null
+    },
+    {
+      "id": 2,
+      "room_id": 3,
+      "owner": "Nam",
+      "title": "Demo cho khách",
+      "date": "2026-12-15",
+      "start_time": "14:00",
+      "end_time": "15:30",
+      "cancelled_at": null
+    },
+    {
+      "id": 3,
+      "room_id": 2,
+      "owner": "Hà",
+      "title": "Phỏng vấn",
+      "date": "2026-12-14",
+      "start_time": "13:30",
+      "end_time": "14:30",
+      "cancelled_at": null
+    },
+    {
+      "id": 4,
+      "room_id": 1,
+      "owner": "Nam",
+      "title": "Trước bảo trì",
+      "date": "2026-12-13",
+      "start_time": "10:00",
+      "end_time": "11:00",
+      "cancelled_at": null
+    },
+    {
+      "id": 5,
+      "room_id": 1,
+      "owner": "Nam",
+      "title": "Sau bảo trì",
+      "date": "2026-12-17",
+      "start_time": "10:00",
+      "end_time": "11:00",
+      "cancelled_at": null
+    },
+    {
+      "id": 6,
+      "room_id": 3,
+      "owner": "Nam",
+      "title": "Phòng khác cùng ngày",
+      "date": "2026-12-14",
+      "start_time": "09:00",
+      "end_time": "10:00",
+      "cancelled_at": null
+    },
+    {
+      "id": 7,
+      "room_id": 2,
+      "owner": "Hà",
+      "title": "Sau hủy một ngày",
+      "date": "2026-12-20",
+      "start_time": "09:00",
+      "end_time": "10:00",
+      "cancelled_at": null
+    },
+    {
+      "id": 8,
+      "room_id": 1,
+      "owner": "Nam",
+      "title": "Đặt lại sau bảo trì",
+      "date": "2026-12-14",
+      "start_time": "10:00",
+      "end_time": "11:00",
+      "cancelled_at": null
+    }
+  ],
+  "maintenance": [
+    {
+      "id": 1,
+      "room_id": 1,
+      "start_date": "2026-12-14",
+      "end_date": "2026-12-16",
+      "cancelled_at": "2026-12-15T02:28:19.482Z"
+    },
+    {
+      "id": 2,
+      "room_id": 2,
+      "start_date": "2026-12-15",
+      "end_date": "2026-12-17",
+      "cancelled_at": null
+    },
+    {
+      "id": 3,
+      "room_id": 2,
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-20",
+      "cancelled_at": "2026-12-15T02:28:19.420Z"
+    }
+  ]
+}
